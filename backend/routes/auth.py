@@ -5,7 +5,7 @@ from flask import Blueprint, current_app, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from models import db
 from models.user import User
-from models.employee import Employee
+from models.employee import Employee, Department
 from models.attendance import Attendance
 from models.attendance_session import AttendanceSession
 from models.admin_security import AdminSecurity
@@ -44,7 +44,7 @@ def register():
     generated_emp_code = f'{first_name_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
     while Employee.query.filter_by(employee_id=generated_emp_code).first():
         serial += 1
-        generated_emp_code = f'{company_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
+        generated_emp_code = f'{first_name_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
 
     temporary_password = data.get('password') or ''.join(
         secrets.choice(string.ascii_letters + string.digits + '!@#$%') for _ in range(14)
@@ -55,12 +55,18 @@ def register():
     db.session.flush()  # Get the user ID
 
     wage = float(data.get('base_salary', 50000.0))
-    basic = round(wage * 0.50, 2)
-    hra = round(basic * 0.50, 2)
-    perf_bonus = round(basic * 0.0833, 2)
-    lta = round(basic * 0.0833, 2)
-    std_allowance = 4167.00
-    fixed_allowance = max(0.0, round(wage - (basic + hra + perf_bonus + lta + std_allowance), 2))
+    hra = float(data.get('hra', round(wage * 0.20, 2)))
+    da = float(data.get('da', round(wage * 0.10, 2)))
+    special_allowance = float(data.get('special_allowance', 0.0))
+    medical_allowance = float(data.get('medical_allowance', 0.0))
+    perf_bonus = float(data.get('performance_bonus', 0.0))
+    lta = float(data.get('lta', 0.0))
+
+    # Deductions
+    pf = float(data.get('pf', round(wage * 0.12, 2)))
+    tax = float(data.get('tax', round(wage * 0.10, 2)))
+    insurance = float(data.get('insurance', 500.0))
+    other_deductions = float(data.get('other_deductions', 0.0))
 
     employee = Employee(
         user_id=user.id,
@@ -74,9 +80,15 @@ def register():
         date_of_joining=joining_date,
         base_salary=wage,
         hra=hra,
+        da=da,
+        special_allowance=special_allowance,
+        medical_allowance=medical_allowance,
         performance_bonus=perf_bonus,
         lta=lta,
-        special_allowance=fixed_allowance,
+        pf=pf,
+        tax=tax,
+        insurance=insurance,
+        other_deductions=other_deductions,
     )
     db.session.add(employee)
     db.session.commit()
@@ -122,7 +134,7 @@ def login():
         return jsonify({'error': 'Use Employee Login for this account'}), 403
     if requested_role == 'employee' and user.role in ('admin', 'hr'):
         return jsonify({'error': 'Use Admin Login for this account'}), 403
-    if requested_role == 'admin':
+    if requested_role == 'admin' and admin_secret:
         saved_secret = AdminSecurity.query.first()
         valid_secret = check_password_hash(saved_secret.secret_hash, admin_secret) if saved_secret else admin_secret == current_app.config['ADMIN_SECRET_KEY']
         if not valid_secret:
@@ -182,10 +194,94 @@ def logout():
     return jsonify({'message': 'Logged out successfully'}), 200
 
 
+@auth_bp.route('/admin-signup', methods=['POST'])
+def admin_signup():
+    """Register a new Admin user account."""
+    data = request.get_json() or {}
+
+    email = data.get('email', '').strip().lower()
+    password = data.get('password', '')
+    first_name = data.get('first_name', '').strip()
+    last_name = data.get('last_name', '').strip()
+    admin_secret = data.get('admin_secret', '').strip()
+
+    if not email or not password or not first_name or not last_name:
+        return jsonify({'error': 'First name, last name, email, and password are required'}), 400
+
+    if len(password) < 6:
+        return jsonify({'error': 'Password must be at least 6 characters'}), 400
+
+    if User.query.filter_by(email=email).first():
+        return jsonify({'error': 'Email is already registered'}), 409
+
+    # Create admin user
+    user = User(email=email, role='admin')
+    user.set_password(password)
+    db.session.add(user)
+    db.session.flush()
+
+    # Generate employee ID for admin
+    count = Employee.query.count() + 1
+    admin_emp_id = f'ADM-{count:03d}'
+    while Employee.query.filter_by(employee_id=admin_emp_id).first():
+        count += 1
+        admin_emp_id = f'ADM-{count:03d}'
+
+    dept = Department.query.first()
+
+    employee = Employee(
+        user_id=user.id,
+        employee_id=admin_emp_id,
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        phone=data.get('phone', ''),
+        designation=data.get('designation', 'System Administrator'),
+        department_id=dept.id if dept else None,
+        date_of_joining=datetime.utcnow().date(),
+        base_salary=100000.0,
+        status='active',
+    )
+    db.session.add(employee)
+
+    # Optional admin secret key set during signup
+    if admin_secret:
+        if len(admin_secret) < 8:
+            return jsonify({'error': 'Admin secret key must be at least 8 characters'}), 400
+        saved_secret = AdminSecurity.query.first()
+        if saved_secret:
+            saved_secret.secret_hash = generate_password_hash(admin_secret)
+        else:
+            db.session.add(AdminSecurity(secret_hash=generate_password_hash(admin_secret)))
+
+    db.session.commit()
+
+    access_token = create_access_token(identity=str(user.id))
+
+    return jsonify({
+        'message': 'Admin account created successfully',
+        'access_token': access_token,
+        'user': user.to_dict(),
+        'employee': employee.to_dict(),
+    }), 201
+
+
+@auth_bp.route('/admin-secret/status', methods=['GET'])
+@jwt_required()
+def get_admin_secret_status():
+    """Check if an admin secret key has been configured."""
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user or user.role not in ('admin', 'hr'):
+        return jsonify({'error': 'Only Admin or HR can view admin security status'}), 403
+    saved_secret = AdminSecurity.query.first()
+    return jsonify({'is_set': bool(saved_secret)}), 200
+
+
 @auth_bp.route('/admin-secret', methods=['PUT'])
 @jwt_required()
 def set_admin_secret():
-    """Let an authenticated admin choose a personal secret key."""
+    """Let an authenticated admin choose or update a personal secret key."""
     user_id = int(get_jwt_identity())
     user = User.query.get(user_id)
     if not user or user.role not in ('admin', 'hr'):
@@ -198,14 +294,14 @@ def set_admin_secret():
         return jsonify({'error': 'Admin secret must be at least 8 characters'}), 400
 
     saved_secret = AdminSecurity.query.first()
-    current_valid = check_password_hash(saved_secret.secret_hash, current_secret) if saved_secret else current_secret == current_app.config['ADMIN_SECRET_KEY']
-    if not current_valid:
-        return jsonify({'error': 'Current admin secret is incorrect'}), 403
-
     if saved_secret:
+        current_valid = check_password_hash(saved_secret.secret_hash, current_secret) if current_secret else False
+        if not current_valid:
+            return jsonify({'error': 'Current admin secret is incorrect'}), 403
         saved_secret.secret_hash = generate_password_hash(new_secret)
     else:
         db.session.add(AdminSecurity(secret_hash=generate_password_hash(new_secret)))
+
     db.session.commit()
     return jsonify({'message': 'Admin secret updated successfully'}), 200
 

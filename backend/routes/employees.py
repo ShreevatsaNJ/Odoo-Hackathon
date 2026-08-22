@@ -100,12 +100,14 @@ def update_employee(emp_id):
         'first_name', 'last_name', 'phone', 'date_of_birth', 'gender',
         'address', 'profile_image_url', 'personal_email', 'nationality',
         'marital_status', 'bank_account_number', 'bank_name', 'bank_ifsc_code',
+        'pan_no', 'uan_no', 'company_name', 'location',
         'about', 'job_love', 'interests', 'skills', 'certifications'
     ]
     admin_fields = [
         'department_id', 'designation', 'manager_id', 'employment_type',
-        'status', 'base_salary', 'performance_bonus', 'lta', 'hra',
-        'medical_allowance', 'special_allowance'
+        'status', 'base_salary', 'hra', 'da', 'special_allowance',
+        'medical_allowance', 'performance_bonus', 'lta',
+        'pf', 'tax', 'insurance', 'other_deductions'
     ]
 
     for field in editable_fields:

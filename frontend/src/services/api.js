@@ -26,10 +26,17 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('dayflow_token');
-      const loginRole = localStorage.getItem('dayflow_login_role') || 'employee';
       localStorage.removeItem('dayflow_user');
       localStorage.removeItem('dayflow_employee');
-      window.location.href = `/login?role=${loginRole}`;
+
+      const isLoginRequest = error.config?.url?.includes('/auth/login');
+      const isOnLoginPage = typeof window !== 'undefined' && window.location.pathname === '/login';
+
+      if (!isLoginRequest && !isOnLoginPage && typeof window !== 'undefined') {
+        const searchParams = new URLSearchParams(window.location.search);
+        const currentRole = searchParams.get('role') || localStorage.getItem('dayflow_login_role') || 'employee';
+        window.location.href = `/login?role=${currentRole}`;
+      }
     }
     return Promise.reject(error);
   }
@@ -38,7 +45,9 @@ api.interceptors.response.use(
 // --- Auth ---
 export const authAPI = {
   login: (data) => api.post('/auth/login', data),
+  signup: (data) => api.post('/auth/admin-signup', data),
   logout: () => api.post('/auth/logout'),
+  getAdminSecretStatus: () => api.get('/auth/admin-secret/status'),
   setAdminSecret: (data) => api.put('/auth/admin-secret', data),
   provision: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
@@ -73,7 +82,7 @@ export const leaveAPI = {
   getRequests: (params) => api.get('/leave/requests', { params }),
   approve: (id) => api.put(`/leave/requests/${id}/approve`),
   reject: (id, data) => api.put(`/leave/requests/${id}/reject`, data),
-  getBalance: () => api.get('/leave/balance'),
+  getBalance: (params) => api.get('/leave/balance', { params }),
 };
 
 // --- Payroll ---
@@ -82,6 +91,7 @@ export const payrollAPI = {
   bulkGenerate: (data) => api.post('/payroll/bulk-generate', data),
   getAll: (params) => api.get('/payroll/', { params }),
   process: (id, data) => api.put(`/payroll/${id}/process`, data),
+  downloadPayslip: (id) => api.get(`/payroll/${id}/payslip`, { responseType: 'blob' }),
 };
 
 // --- Analytics ---
@@ -93,7 +103,8 @@ export const analyticsAPI = {
 
 // --- AI ---
 export const aiAPI = {
-  chat: (message) => api.post('/ai/chat', { message }),
+  chat: (message, apiKey) => api.post('/ai/chat', { message, api_key: apiKey }),
+  setKey: (apiKey) => api.post('/ai/set-key', { api_key: apiKey }),
 };
 
 export default api;

@@ -90,34 +90,96 @@ export function WorkSphereLogo({ size = 36, className = "" }) {
 // Alias for backwards compatibility if needed
 export const DayflowLogo = WorkSphereLogo;
 
+export function AirplaneIcon({ size = 16, color = "currentColor", className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={{ display: 'inline-block', verticalAlign: 'middle' }}
+    >
+      <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+    </svg>
+  );
+}
+
 export function StatusIndicator({ status, size = 14, className = "" }) {
-  if (status === 'active' || status === 'present') {
+  // 1. On Leave -> Airplane Vector Icon
+  if (status === 'on_leave' || status === 'leave' || status === 'vacation') {
     return (
-      <span className={`badge badge-success ${className}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600 }}>
+      <span
+        className={`badge ${className}`}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '4px 10px',
+          fontSize: '0.75rem',
+          fontWeight: 700,
+          background: 'rgba(56, 189, 248, 0.15)',
+          color: '#0284c7',
+          border: '1px solid rgba(56, 189, 248, 0.35)',
+          borderRadius: 20
+        }}
+      >
+        <AirplaneIcon size={size + 2} color="#0284c7" />
+        On Leave
+      </span>
+    );
+  }
+
+  // 2. Present -> Green Indicator
+  if (status === 'present' || status === 'active') {
+    return (
+      <span
+        className={`badge badge-success ${className}`}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '4px 10px',
+          fontSize: '0.75rem',
+          fontWeight: 700,
+          background: 'rgba(16, 185, 129, 0.15)',
+          color: '#059669',
+          border: '1px solid rgba(16, 185, 129, 0.35)',
+          borderRadius: 20
+        }}
+      >
         <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
           <circle cx="8" cy="8" r="6" fill="#10b981" />
-          <circle cx="8" cy="8" r="3" fill="#ffffff" />
+          <circle cx="8" cy="8" r="2.5" fill="#ffffff" />
         </svg>
         Present
       </span>
     );
   }
 
-  if (status === 'on_leave') {
-    return (
-      <span className={`badge badge-warning ${className}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600 }}>
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-        </svg>
-        On Leave
-      </span>
-    );
-  }
-
+  // 3. Absent without info -> Red Indicator
   return (
-    <span className={`badge ${className}`} style={{ background: 'rgba(234, 179, 8, 0.15)', color: '#eab308', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600 }}>
+    <span
+      className={`badge ${className}`}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '4px 10px',
+        fontSize: '0.75rem',
+        fontWeight: 700,
+        background: 'rgba(239, 68, 68, 0.15)',
+        color: '#dc2626',
+        border: '1px solid rgba(239, 68, 68, 0.35)',
+        borderRadius: 20
+      }}
+    >
       <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
-        <circle cx="8" cy="8" r="6" fill="#eab308" />
+        <circle cx="8" cy="8" r="6" fill="#ef4444" />
         <circle cx="8" cy="8" r="2.5" fill="#ffffff" />
       </svg>
       Absent

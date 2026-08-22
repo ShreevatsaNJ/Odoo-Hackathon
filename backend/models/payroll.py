@@ -42,11 +42,11 @@ class Payroll(db.Model):
     def calculate_totals(self):
         """Compute total earnings, deductions, and net salary."""
         self.total_earnings = (
-            self.base_salary + self.hra + self.da +
-            self.overtime_pay + self.bonuses
+            (self.base_salary or 0) + (self.hra or 0) + (self.da or 0) +
+            (self.overtime_pay or 0) + (self.bonuses or 0)
         )
         self.total_deductions = (
-            self.pf + self.tax + self.insurance + self.other_deductions
+            (self.pf or 0) + (self.tax or 0) + (self.insurance or 0) + (self.other_deductions or 0)
         )
         self.net_salary = self.total_earnings - self.total_deductions
 

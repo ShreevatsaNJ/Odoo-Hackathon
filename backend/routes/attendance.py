@@ -5,7 +5,9 @@ from models.user import User
 from models.employee import Employee
 from models.attendance import Attendance
 from models.attendance_session import AttendanceSession
-from datetime import datetime, date
+from datetime import datetime, date, timezone, timedelta
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 attendance_bp = Blueprint('attendance', __name__, url_prefix='/api/attendance')
 
@@ -25,20 +27,20 @@ def check_in():
         return jsonify({'error': 'Already checked in today', 'attendance': existing.to_dict()}), 400
 
     if existing:
-        existing.check_in = datetime.utcnow()
+        existing.check_in = datetime.now(IST)
         existing.status = 'present'
     else:
         existing = Attendance(
             employee_id=employee.id,
             date=today,
-            check_in=datetime.utcnow(),
+            check_in=datetime.now(IST),
             status='present'
         )
         db.session.add(existing)
 
-    # Late if after 9:30 AM
-    now = datetime.now()
-    if now.hour > 9 or (now.hour == 9 and now.minute > 30):
+    # Late if after 9:30 AM IST
+    now_ist = datetime.now(IST)
+    if now_ist.hour > 9 or (now_ist.hour == 9 and now_ist.minute > 30):
         existing.status = 'late'
 
     db.session.commit()
@@ -62,7 +64,7 @@ def check_out():
     if record.check_out:
         return jsonify({'error': 'Already checked out today'}), 400
 
-    record.check_out = datetime.utcnow()
+    record.check_out = datetime.now(IST)
     record.calculate_work_hours()
 
     # Mark half-day if under 4 hours

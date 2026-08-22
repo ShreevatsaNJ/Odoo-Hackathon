@@ -24,8 +24,30 @@ export default function Employees() {
   const [createdCredentials, setCreatedCredentials] = useState(null);
   const [createForm, setCreateForm] = useState({
     first_name: '', last_name: '', email: '', date_of_joining: '',
-    department_id: '', designation: '', base_salary: 50000, phone: '', password: ''
+    department_id: '', designation: '', phone: '', password: '',
+    base_salary: 50000, hra: 10000, da: 5000, special_allowance: 0,
+    medical_allowance: 0, performance_bonus: 0, lta: 0,
+    pf: 6000, tax: 5000, insurance: 500, other_deductions: 0
   });
+
+  const totalEarnings = (
+    Number(createForm.base_salary || 0) +
+    Number(createForm.hra || 0) +
+    Number(createForm.da || 0) +
+    Number(createForm.special_allowance || 0) +
+    Number(createForm.medical_allowance || 0) +
+    Number(createForm.performance_bonus || 0) +
+    Number(createForm.lta || 0)
+  );
+
+  const totalDeductions = (
+    Number(createForm.pf || 0) +
+    Number(createForm.tax || 0) +
+    Number(createForm.insurance || 0) +
+    Number(createForm.other_deductions || 0)
+  );
+
+  const estimatedNet = totalEarnings - totalDeductions;
 
   useEffect(() => { loadData(); }, [page, search, deptFilter]);
 
@@ -62,7 +84,10 @@ export default function Employees() {
       setCreatedCredentials(response.data.credentials);
       setCreateForm({
         first_name: '', last_name: '', email: '', date_of_joining: '',
-        department_id: '', designation: '', base_salary: 50000, phone: '', password: ''
+        department_id: '', designation: '', phone: '', password: '',
+        base_salary: 50000, hra: 10000, da: 5000, special_allowance: 0,
+        medical_allowance: 0, performance_bonus: 0, lta: 0,
+        pf: 6000, tax: 5000, insurance: 500, other_deductions: 0
       });
       loadData();
     } catch (err) {
@@ -134,7 +159,7 @@ export default function Employees() {
                 style={{ cursor: 'pointer', position: 'relative', transition: 'all 0.2s' }}
                 onClick={() => handleCardClick(emp.id)}
               >
-                {/* Top Right Status Indicator per Excalidraw */}
+                {/* Top Right Status Indicator */}
                 <div style={{ position: 'absolute', top: 16, right: 16 }}>
                   <StatusIndicator status={emp.status} />
                 </div>
@@ -177,15 +202,22 @@ export default function Employees() {
         </>
       )}
 
+      {/* Create Employee Modal with Dedicated Salary Setup Columns */}
       {showCreateModal && (
         <div className="modal-overlay" onClick={() => setShowCreateModal(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()}>
+          <div className="modal" style={{ maxWidth: 760, maxHeight: '92vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Create Employee Account</h2>
               <button className="btn btn-ghost btn-icon" onClick={() => setShowCreateModal(false)}><X size={20} /></button>
             </div>
-            <p className="page-subtitle">HR/Admin creates the account. The Login ID and random password will be generated automatically.</p>
+            <p className="page-subtitle" style={{ marginBottom: 16 }}>Set up profile information and configure salary earnings & deductions in separate columns.</p>
+            
             <form onSubmit={handleCreateSubmit} className="login-form">
+              {/* Personal Details Section */}
+              <h4 style={{ fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: 10, borderBottom: '1px solid var(--border-default)', paddingBottom: 6 }}>
+                1. General Profile & Credentials
+              </h4>
+              
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">First Name</label>
@@ -196,14 +228,18 @@ export default function Employees() {
                   <input className="form-input" name="last_name" value={createForm.last_name} onChange={e => setCreateForm({ ...createForm, last_name: e.target.value })} required />
                 </div>
               </div>
-              <div className="form-group">
-                <label className="form-label">Work Email</label>
-                <input type="email" className="form-input" name="email" value={createForm.email} onChange={e => setCreateForm({ ...createForm, email: e.target.value })} required />
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Work Email</label>
+                  <input type="email" className="form-input" name="email" value={createForm.email} onChange={e => setCreateForm({ ...createForm, email: e.target.value })} required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Initial Password</label>
+                  <input type="password" className="form-input" name="password" value={createForm.password} onChange={e => setCreateForm({ ...createForm, password: e.target.value })} minLength={6} placeholder="Min 6 chars" required />
+                </div>
               </div>
-              <div className="form-group">
-                <label className="form-label">Initial Password</label>
-                <input type="password" className="form-input" name="password" value={createForm.password} onChange={e => setCreateForm({ ...createForm, password: e.target.value })} minLength={6} required />
-              </div>
+
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">Date of Joining</label>
@@ -214,10 +250,11 @@ export default function Employees() {
                   <input type="tel" className="form-input" name="phone" value={createForm.phone} onChange={e => setCreateForm({ ...createForm, phone: e.target.value })} />
                 </div>
               </div>
+
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">Designation</label>
-                  <input className="form-input" name="designation" value={createForm.designation} onChange={e => setCreateForm({ ...createForm, designation: e.target.value })} />
+                  <input className="form-input" name="designation" placeholder="e.g. Senior Software Engineer" value={createForm.designation} onChange={e => setCreateForm({ ...createForm, designation: e.target.value })} />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Department</label>
@@ -227,7 +264,99 @@ export default function Employees() {
                   </select>
                 </div>
               </div>
-              <div className="modal-actions">
+
+              {/* Salary Configuration (Separate Columns for Additions & Deductions) */}
+              <h4 style={{ fontSize: '0.88rem', color: 'var(--text-primary)', marginTop: 20, marginBottom: 12, borderBottom: '1px solid var(--border-default)', paddingBottom: 6 }}>
+                2. Salary Structure Assignment
+              </h4>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                {/* Column 1: Earnings / Additions */}
+                <div style={{ background: '#f8fafc', padding: 14, borderRadius: 10, border: '1px solid #e2e8f0' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12, color: 'var(--success, #059669)', fontWeight: 700, fontSize: '0.85rem' }}>
+                    <Plus size={16} /> EARNINGS (ADDITIONS)
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">Base / Basic Salary (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.base_salary} onChange={e => setCreateForm({ ...createForm, base_salary: e.target.value })} required />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">House Rent Allowance - HRA (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.hra} onChange={e => setCreateForm({ ...createForm, hra: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Dearness Allowance - DA (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.da} onChange={e => setCreateForm({ ...createForm, da: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Special Allowance (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.special_allowance} onChange={e => setCreateForm({ ...createForm, special_allowance: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Medical Allowance (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.medical_allowance} onChange={e => setCreateForm({ ...createForm, medical_allowance: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Performance Bonus (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.performance_bonus} onChange={e => setCreateForm({ ...createForm, performance_bonus: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Leave Travel Allowance - LTA (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.lta} onChange={e => setCreateForm({ ...createForm, lta: e.target.value })} />
+                  </div>
+                </div>
+
+                {/* Column 2: Deductions */}
+                <div style={{ background: '#fef2f2', padding: 14, borderRadius: 10, border: '1px solid #fee2e2' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12, color: 'var(--danger, #dc2626)', fontWeight: 700, fontSize: '0.85rem' }}>
+                    <span>−</span> DEDUCTIONS
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Provident Fund - PF (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.pf} onChange={e => setCreateForm({ ...createForm, pf: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Professional Tax / TDS (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.tax} onChange={e => setCreateForm({ ...createForm, tax: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Health & Life Insurance (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.insurance} onChange={e => setCreateForm({ ...createForm, insurance: e.target.value })} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Other Deductions (₹)</label>
+                    <input type="number" step="any" className="form-input" value={createForm.other_deductions} onChange={e => setCreateForm({ ...createForm, other_deductions: e.target.value })} />
+                  </div>
+
+                  <div style={{ marginTop: 24, padding: 12, background: 'rgba(255,255,255,0.7)', borderRadius: 8, fontSize: '0.78rem', color: '#64748b', lineHeight: 1.4 }}>
+                    Standard deductions for social security, provident fund, and statutory taxes will automatically be calculated during monthly payroll runs.
+                  </div>
+                </div>
+              </div>
+
+              {/* Net Salary Summary Card */}
+              <div style={{ marginTop: 16, padding: 14, background: '#f0fdf4', border: '1.5px solid #a7f3d0', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: '#047857', fontWeight: 600 }}>ESTIMATED MONTHLY TAKE-HOME</div>
+                  <div style={{ fontSize: '0.75rem', color: '#065f46' }}>Gross (₹{totalEarnings.toLocaleString('en-IN')}) − Deductions (₹{totalDeductions.toLocaleString('en-IN')})</div>
+                </div>
+                <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#047857' }}>
+                  ₹ {estimatedNet.toLocaleString('en-IN')}
+                </div>
+              </div>
+
+              <div className="modal-actions" style={{ marginTop: 20 }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setShowCreateModal(false)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Create Account</button>
               </div>
@@ -256,10 +385,10 @@ export default function Employees() {
         </div>
       )}
 
-      {/* View-Only Employee Profile Modal (Excalidraw Requirement) */}
+      {/* View-Only Employee Profile Modal with Full Additions & Deductions Breakdown */}
       {selectedEmp && (
         <div className="modal-overlay" onClick={() => setSelectedEmp(null)}>
-          <div className="modal" style={{ maxWidth: 640 }} onClick={e => e.stopPropagation()}>
+          <div className="modal" style={{ maxWidth: 680, maxHeight: '90vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Employee Profile (View Only)</h2>
               <button className="btn btn-ghost btn-icon" onClick={() => setSelectedEmp(null)}><X size={20} /></button>
@@ -278,7 +407,7 @@ export default function Employees() {
             </div>
 
             {/* Profile Info Columns */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxHeight: '60vh', overflowY: 'auto', paddingRight: 4 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingRight: 4 }}>
               <div>
                 <h4 style={{ fontSize: '0.9rem', color: 'var(--accent-primary-light)', marginBottom: 8 }}>Personal & Contact</h4>
                 <div className="grid-2" style={{ fontSize: '0.85rem' }}>
@@ -298,33 +427,36 @@ export default function Employees() {
                 </div>
               )}
 
-              {selectedEmp.about && (
-                <div>
-                  <h4 style={{ fontSize: '0.9rem', color: 'var(--accent-primary-light)', marginBottom: 4 }}>About</h4>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{selectedEmp.about}</p>
-                </div>
-              )}
-
-              {selectedEmp.skills && (
-                <div>
-                  <h4 style={{ fontSize: '0.9rem', color: 'var(--accent-primary-light)', marginBottom: 6 }}>Skills</h4>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {selectedEmp.skills.split(',').map(s => s.trim()).filter(Boolean).map(skill => (
-                      <span key={skill} className="badge badge-info">{skill}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Salary Info (Visible to Admin Only per Excalidraw spec) */}
+              {/* Salary Structure (Admin Only) with Separate Additions and Deductions */}
               {isAdmin && (
-                <div style={{ marginTop: 8, padding: 12, background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)' }}>
-                  <h4 style={{ fontSize: '0.9rem', color: 'var(--warning)', marginBottom: 8 }}>Salary Structure (Admin Only)</h4>
-                  <div className="grid-2" style={{ fontSize: '0.85rem' }}>
-                    <div><span style={{ color: 'var(--text-muted)' }}>Monthly Wage:</span> <strong>₹ {selectedEmp.base_salary?.toLocaleString('en-IN')}</strong></div>
-                    <div><span style={{ color: 'var(--text-muted)' }}>Yearly Wage:</span> <strong>₹ {(selectedEmp.base_salary * 12)?.toLocaleString('en-IN')}</strong></div>
-                    <div><span style={{ color: 'var(--text-muted)' }}>HRA:</span> <strong>₹ {selectedEmp.hra?.toLocaleString('en-IN')}</strong></div>
-                    <div><span style={{ color: 'var(--text-muted)' }}>Performance Bonus:</span> <strong>₹ {selectedEmp.performance_bonus?.toLocaleString('en-IN')}</strong></div>
+                <div style={{ marginTop: 8, padding: 14, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 'var(--radius-md)' }}>
+                  <h4 style={{ fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <DollarSign size={16} /> Salary Structure & Compensation (Admin Only)
+                  </h4>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                    {/* Additions */}
+                    <div style={{ background: '#ffffff', padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                      <div style={{ color: '#059669', fontWeight: 700, fontSize: '0.78rem', marginBottom: 6 }}>EARNINGS (ADDITIONS)</div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Basic:</span> <strong>₹ {selectedEmp.base_salary?.toLocaleString('en-IN')}</strong></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>HRA:</span> <strong>₹ {selectedEmp.hra?.toLocaleString('en-IN') || 0}</strong></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>DA:</span> <strong>₹ {selectedEmp.da?.toLocaleString('en-IN') || 0}</strong></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Bonus:</span> <strong>₹ {selectedEmp.performance_bonus?.toLocaleString('en-IN') || 0}</strong></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Special:</span> <strong>₹ {selectedEmp.special_allowance?.toLocaleString('en-IN') || 0}</strong></div>
+                      </div>
+                    </div>
+
+                    {/* Deductions */}
+                    <div style={{ background: '#ffffff', padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                      <div style={{ color: '#dc2626', fontWeight: 700, fontSize: '0.78rem', marginBottom: 6 }}>DEDUCTIONS</div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>PF:</span> <strong>₹ {selectedEmp.pf?.toLocaleString('en-IN') || 0}</strong></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Tax / TDS:</span> <strong>₹ {selectedEmp.tax?.toLocaleString('en-IN') || 0}</strong></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Insurance:</span> <strong>₹ {selectedEmp.insurance?.toLocaleString('en-IN') || 0}</strong></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Other:</span> <strong>₹ {selectedEmp.other_deductions?.toLocaleString('en-IN') || 0}</strong></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -339,3 +471,4 @@ export default function Employees() {
     </div>
   );
 }
+

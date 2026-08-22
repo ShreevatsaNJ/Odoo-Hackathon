@@ -34,12 +34,22 @@ class Attendance(db.Model):
                 self.overtime_hours = 0.0
 
     def to_dict(self):
+        def _fmt(dt):
+            """Format datetime with IST offset for frontend."""
+            if not dt:
+                return None
+            s = dt.isoformat()
+            # Append IST offset if not already timezone-aware
+            if '+' not in s and 'Z' not in s:
+                s += '+05:30'
+            return s
+
         return {
             'id': self.id,
             'employee_id': self.employee_id,
             'date': self.date.isoformat() if self.date else None,
-            'check_in': self.check_in.isoformat() if self.check_in else None,
-            'check_out': self.check_out.isoformat() if self.check_out else None,
+            'check_in': _fmt(self.check_in),
+            'check_out': _fmt(self.check_out),
             'status': self.status,
             'work_hours': self.work_hours,
             'overtime_hours': self.overtime_hours,

@@ -73,6 +73,7 @@ def create_leave_request():
         end_date=end,
         total_days=total_days,
         reason=data.get('reason', ''),
+        attachment_url=data.get('attachment_url'),
     )
     db.session.add(leave_req)
 
@@ -154,7 +155,7 @@ def reject_leave(req_id):
 
     data = request.get_json() or {}
     leave_req.status = 'rejected'
-    leave_req.rejection_reason = data.get('reason', '')
+    leave_req.rejection_reason = data.get('Your leave is Rejected', '')
 
     db.session.commit()
 
@@ -164,29 +165,43 @@ def reject_leave(req_id):
 @leave_bp.route('/balance', methods=['GET'])
 @jwt_required()
 def get_leave_balance():
-    """Get leave balance for the current employee for the current year."""
+    """Get leave balance for an employee.
+    Admins/HR/managers can pass ?employee_id=<id> to view another employee's balance.
+    Optional ?year=<year> filters by calendar year. If omitted, counts all approved leaves.
+    """
     user_id = int(get_jwt_identity())
-    employee = Employee.query.filter_by(user_id=user_id).first()
+    user = User.query.get(user_id)
+
+    # Allow admins to query any employee's balance
+    target_employee_id = request.args.get('employee_id', type=int)
+    if target_employee_id and user.role in ('admin', 'hr', 'manager'):
+        employee = Employee.query.get(target_employee_id)
+    else:
+        employee = Employee.query.filter_by(user_id=user_id).first()
+
     if not employee:
         return jsonify({'error': 'Employee profile not found'}), 404
 
-    current_year = datetime.now().year
+    year = request.args.get('year', type=int)
     leave_types = LeaveType.query.all()
     balances = []
 
     for lt in leave_types:
-        used = db.session.query(db.func.coalesce(db.func.sum(LeaveRequest.total_days), 0)).filter(
+        query = db.session.query(db.func.coalesce(db.func.sum(LeaveRequest.total_days), 0)).filter(
             LeaveRequest.employee_id == employee.id,
             LeaveRequest.leave_type_id == lt.id,
             LeaveRequest.status == 'approved',
-            db.extract('year', LeaveRequest.start_date) == current_year,
-        ).scalar()
+        )
+        if year:
+            query = query.filter(db.extract('year', LeaveRequest.start_date) == year)
+        
+        used = query.scalar() or 0
 
         balances.append({
             'leave_type': lt.to_dict(),
             'total_allowed': lt.max_days_per_year,
             'used': float(used),
-            'remaining': lt.max_days_per_year - float(used),
+            'remaining': max(0.0, float(lt.max_days_per_year) - float(used)),
         })
 
-    return jsonify({'balances': balances}), 200
+    return jsonify({'balances': balances, 'employee_name': employee.full_name}), 200

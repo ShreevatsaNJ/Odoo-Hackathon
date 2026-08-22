@@ -69,19 +69,15 @@ export default function Landing() {
       <header className="land-nav">
         <div className="land-nav-inner">
           <div className="land-nav-brand">
-            <WorkSphereLogo size={38} />
+            <WorkSphereLogo size={28} />
             <span className="land-nav-name">WorkSphere</span>
           </div>
-          <nav className="land-nav-links">
-            <a href="#features">Features</a>
-            <a href="#stats">About</a>
-          </nav>
           <div className="land-nav-actions">
-            <button className="land-btn-ghost" onClick={() => navigate('/login?role=employee')}>
-              Employee Login
-            </button>
-            <button className="land-btn-primary" onClick={() => navigate('/login?role=admin')}>
-              Admin Login <ArrowRight size={16} />
+            <a href="#features" className="land-btn-ghost">
+              Explore Features
+            </a>
+            <button className="land-btn-primary" onClick={() => navigate('/login')}>
+              Get Started Now <ArrowRight size={16} />
             </button>
           </div>
         </div>
@@ -103,12 +99,12 @@ export default function Landing() {
             of your HR operations into one intelligent, seamless platform.
           </p>
           <div className="hero-actions">
-            <button className="hero-btn-primary" onClick={() => navigate('/login?role=employee')}>
-              Employee Login <ArrowRight size={18} />
+            <button className="hero-btn-primary" onClick={() => navigate('/login')}>
+              Get Started Now <ArrowRight size={18} />
             </button>
-            <button className="hero-btn-outline" onClick={() => navigate('/login?role=admin')}>
-              Admin Login <ChevronRight size={18} />
-            </button>
+            <a href="#features" className="hero-btn-outline" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              Explore Features
+            </a>
           </div>
 
           {/* Floating Stats Bar */}
@@ -127,24 +123,26 @@ export default function Landing() {
       <section className="features-section" id="features">
         <div className="features-inner">
           <div className="features-header">
-            <span className="section-badge">
-              <Globe size={14} /> Core Modules
-            </span>
-            <h2 className="features-title">Everything your HR team needs</h2>
+            <p className="features-kicker">Unified HR Suite</p>
+            <h2 className="features-title">Everything your team needs to thrive</h2>
             <p className="features-subtitle">
-              Six powerful, integrated modules designed to automate every aspect of employee lifecycle management.
+              Six tightly integrated modules designed to automate administrative overhead 
+              so your people can focus on what matters most.
             </p>
           </div>
 
-          <div className="features-cards">
-            {features.map((feat, idx) => (
-              <div key={idx} className="feature-card" style={{ '--accent': feat.color }}>
-                <div className="feature-card-icon">
+          <div className="features-grid">
+            {features.map((feat, i) => (
+              <div key={i} className="feat-card" style={{ '--accent': feat.color }}>
+                <div className="feat-icon-wrap" style={{ background: `${feat.color}15`, color: feat.color }}>
                   {feat.icon}
                 </div>
-                <h3 className="feature-card-title">{feat.title}</h3>
-                <p className="feature-card-desc">{feat.desc}</p>
-                <div className="feature-card-glow"></div>
+                <h3 className="feat-card-title">{feat.title}</h3>
+                <p className="feat-card-desc">{feat.desc}</p>
+                <div className="feat-arrow">
+                  <span>Learn more</span>
+                  <ArrowRight size={14} />
+                </div>
               </div>
             ))}
           </div>
@@ -162,12 +160,12 @@ export default function Landing() {
                 intelligent, automated, and beautifully designed.
               </p>
               <div className="cta-actions">
-                <button className="hero-btn-primary" onClick={() => navigate('/login?role=admin')}>
-                  Admin Login <ArrowRight size={18} />
+                <button className="hero-btn-primary" onClick={() => navigate('/login')}>
+                  Get Started Now <ArrowRight size={18} />
                 </button>
-                <button className="hero-btn-outline" onClick={() => navigate('/login?role=employee')}>
-                  Employee Login <ChevronRight size={18} />
-                </button>
+                <a href="#features" className="hero-btn-outline" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  Explore Features
+                </a>
               </div>
               <p className="cta-demo-hint">
                 Demo credentials: <strong>admin@dayflow.com</strong> / <strong>admin123</strong>
@@ -181,7 +179,7 @@ export default function Landing() {
       <footer className="land-footer">
         <div className="land-footer-inner">
           <div className="land-footer-brand">
-            <WorkSphereLogo size={28} />
+            <WorkSphereLogo size={22} />
             <span>WorkSphere</span>
           </div>
           <p className="land-footer-copy">

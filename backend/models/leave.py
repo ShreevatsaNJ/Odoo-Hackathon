@@ -39,6 +39,7 @@ class LeaveRequest(db.Model):
     status = db.Column(db.String(20), default='pending')  # pending, approved, rejected, cancelled
     approved_by = db.Column(db.Integer, db.ForeignKey('employees.id'), nullable=True)
     rejection_reason = db.Column(db.Text)
+    attachment_url = db.Column(db.String(500), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -58,5 +59,6 @@ class LeaveRequest(db.Model):
             'approved_by': self.approved_by,
             'approver_name': self.approver.full_name if self.approver else None,
             'rejection_reason': self.rejection_reason,
+            'attachment_url': self.attachment_url,
             'created_at': self.created_at.isoformat() if self.created_at else None,
         }

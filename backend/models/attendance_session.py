@@ -14,10 +14,18 @@ class AttendanceSession(db.Model):
     logout_at = db.Column(db.DateTime, nullable=True)
 
     def to_dict(self):
+        def _fmt(dt):
+            if not dt:
+                return None
+            s = dt.isoformat()
+            if '+' not in s and 'Z' not in s:
+                s += '+05:30'
+            return s
+
         return {
             'id': self.id,
             'employee_id': self.employee_id,
             'date': self.date.isoformat() if self.date else None,
-            'login_at': self.login_at.isoformat() if self.login_at else None,
-            'logout_at': self.logout_at.isoformat() if self.logout_at else None,
+            'login_at': _fmt(self.login_at),
+            'logout_at': _fmt(self.logout_at),
         }
