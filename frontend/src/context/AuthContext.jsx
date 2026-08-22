@@ -29,6 +29,7 @@ export function AuthProvider({ children }) {
   const login = async (email, password, role, adminSecret) => {
     const res = await authAPI.login({ email, password, role, admin_secret: adminSecret });
     localStorage.setItem('dayflow_token', res.data.access_token);
+    localStorage.setItem('dayflow_login_role', role);
     setUser(res.data.user);
     setEmployee(res.data.employee);
     return res.data;
@@ -41,6 +42,7 @@ export function AuthProvider({ children }) {
       console.error('Failed to record logout:', error);
     }
     localStorage.removeItem('dayflow_token');
+    localStorage.removeItem('dayflow_login_role');
     localStorage.removeItem('dayflow_user');
     localStorage.removeItem('dayflow_employee');
     setUser(null);

@@ -26,9 +26,10 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('dayflow_token');
+      const loginRole = localStorage.getItem('dayflow_login_role') || 'employee';
       localStorage.removeItem('dayflow_user');
       localStorage.removeItem('dayflow_employee');
-      window.location.href = '/login';
+      window.location.href = `/login?role=${loginRole}`;
     }
     return Promise.reject(error);
   }

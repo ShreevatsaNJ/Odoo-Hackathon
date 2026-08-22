@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
@@ -31,7 +31,9 @@ function PrivateRoute({ children }) {
 
 // Guest Route — redirect logged-in users away from /login only
 function GuestRoute({ children }) {
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin } = useAuth();
+  const [searchParams] = useSearchParams();
+  const requestedRole = searchParams.get('role');
 
   if (loading) {
     return (
@@ -41,7 +43,8 @@ function GuestRoute({ children }) {
     );
   }
 
-  return user ? <Navigate to="/dashboard" replace /> : children;
+  const roleMatches = requestedRole === 'admin' ? isAdmin : requestedRole === 'employee' ? !isAdmin : true;
+  return user && roleMatches ? <Navigate to="/dashboard" replace /> : children;
 }
 
 // Layout wrapper for authenticated users
