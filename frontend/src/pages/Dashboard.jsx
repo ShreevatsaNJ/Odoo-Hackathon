@@ -3,8 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { attendanceAPI, leaveAPI, analyticsAPI } from '../services/api';
 import {
   Users, CalendarCheck, CalendarOff, DollarSign,
-  Clock, TrendingUp, ArrowUpRight, ArrowDownRight
+  Clock, TrendingUp, ArrowUpRight, ArrowDownRight, Sparkles
 } from 'lucide-react';
+import { SuccessCheckmark } from '../components/VectorIcons';
 
 export default function Dashboard() {
   const { user, employee, isAdmin } = useAuth();
@@ -80,7 +81,10 @@ export default function Dashboard() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1>👋 Welcome, {employee?.first_name || 'User'}</h1>
+          <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Sparkles size={24} style={{ color: 'var(--accent-primary-light)' }} />
+            Welcome, {employee?.first_name || 'User'}
+          </h1>
           <p className="page-subtitle">
             {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </p>
@@ -125,8 +129,8 @@ export default function Dashboard() {
               </button>
             )}
             {todayAttendance?.check_out && (
-              <span style={{ color: 'var(--success)', fontWeight: 600, fontSize: '0.9rem' }}>
-                ✓ Completed for today
+              <span style={{ color: 'var(--success)', fontWeight: 600, fontSize: '0.9rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <SuccessCheckmark size={18} /> Completed for today
               </span>
             )}
           </div>

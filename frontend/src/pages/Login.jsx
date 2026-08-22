@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { DayflowLogo } from '../components/VectorIcons';
 import './Login.css';
 
 export default function Login() {
@@ -50,7 +51,7 @@ export default function Login() {
         <div className="login-card">
           <div className="login-header">
             <div className="login-brand">
-              <div className="brand-icon">D</div>
+              <DayflowLogo size={48} />
               <h1>Dayflow</h1>
             </div>
             <p className="login-subtitle">

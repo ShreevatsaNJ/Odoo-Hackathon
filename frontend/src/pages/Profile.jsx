@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { employeesAPI, authAPI } from '../services/api';
 import { UserCircle, Shield, KeyRound, Briefcase, Plus, Landmark, DollarSign, BookOpen, Trash2 } from 'lucide-react';
+import { SuccessCheckmark } from '../components/VectorIcons';
 
 export default function Profile() {
   const { employee, user, setEmployee } = useAuth();
@@ -132,7 +133,11 @@ export default function Profile() {
           <h1><UserCircle size={28} /> My Profile</h1>
           <p className="page-subtitle">Manage your HR profile, private information, bank details, and skills.</p>
         </div>
-        {saveSuccess && <span className="badge badge-success" style={{ padding: '8px 16px', animation: 'fadeIn 0.3s' }}>✓ Changes saved successfully!</span>}
+        {saveSuccess && (
+          <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', animation: 'fadeIn 0.3s' }}>
+            <SuccessCheckmark size={18} /> Changes saved successfully!
+          </span>
+        )}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 24, alignItems: 'start' }}>

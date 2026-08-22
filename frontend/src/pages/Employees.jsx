@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { employeesAPI } from '../services/api';
 import { Users, Plus, Search, X, UserCircle, Briefcase, Landmark, DollarSign, Plane } from 'lucide-react';
 
+import { StatusIndicator } from '../components/VectorIcons';
+
 export default function Employees() {
   const { isAdmin } = useAuth();
   const [employees, setEmployees] = useState([]);
@@ -63,32 +65,6 @@ export default function Employees() {
       loadData();
     } catch (err) {
       alert(err.response?.data?.error || 'Failed to create employee');
-    }
-  };
-
-  // Status Indicator helper from Excalidraw spec:
-  // 🟢 Green dot: Present in office
-  // ✈️ Airplane icon: On leave
-  // 🟡 Yellow dot: Absent
-  const renderStatusBadge = (status) => {
-    if (status === 'active' || status === 'present') {
-      return (
-        <span className="badge badge-success" title="Present in office" style={{ padding: '4px 8px' }}>
-          <span className="badge-dot success"></span> 🟢 Present
-        </span>
-      );
-    } else if (status === 'on_leave') {
-      return (
-        <span className="badge badge-warning" title="On Leave" style={{ padding: '4px 8px' }}>
-          ✈️ On Leave
-        </span>
-      );
-    } else {
-      return (
-        <span className="badge" style={{ background: 'rgba(234, 179, 8, 0.15)', color: '#eab308', padding: '4px 8px' }} title="Absent">
-          🟡 Absent
-        </span>
-      );
     }
   };
 
@@ -153,7 +129,7 @@ export default function Employees() {
               >
                 {/* Top Right Status Indicator per Excalidraw */}
                 <div style={{ position: 'absolute', top: 16, right: 16 }}>
-                  {renderStatusBadge(emp.status)}
+                  <StatusIndicator status={emp.status} />
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -211,7 +187,7 @@ export default function Employees() {
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{selectedEmp.designation} • {selectedEmp.department?.name || 'No Dept'}</p>
               </div>
               <div style={{ marginLeft: 'auto' }}>
-                {renderStatusBadge(selectedEmp.status)}
+                <StatusIndicator status={selectedEmp.status} />
               </div>
             </div>
 
