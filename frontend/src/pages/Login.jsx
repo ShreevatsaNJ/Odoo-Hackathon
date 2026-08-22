@@ -35,7 +35,7 @@ export default function Login() {
   };
 
   const fillDemoCredentials = () => {
-    setFormData({ ...formData, email: 'admin@dayflow.com', password: 'admin123' });
+    setFormData({ ...formData, email: 'admin@dayflow.com', password: 'admin123', admin_secret: 'MyAdminKey2026' });
     setError('');
   };
 
@@ -83,6 +83,11 @@ export default function Login() {
           <div className="login-header">
             <h2>Welcome back</h2>
             <p>{loginRole === 'admin' ? 'Admin and HR access to the complete workforce workspace' : 'Employee access using your generated Login ID or work email'}</p>
+          </div>
+
+          <div className="login-mode-switch" aria-label="Choose login type">
+            <button type="button" className={loginRole === 'admin' ? 'active' : ''} onClick={() => navigate('/login?role=admin')}>Admin Login</button>
+            <button type="button" className={loginRole === 'employee' ? 'active' : ''} onClick={() => navigate('/login?role=employee')}>Employee Login</button>
           </div>
 
           {error && <div className="login-error">{error}</div>}
@@ -161,7 +166,8 @@ export default function Login() {
                 <div className="demo-hint-row"><span>Email</span><strong>admin@dayflow.com</strong></div>
                 <div className="demo-hint-row"><span>Password</span><strong>admin123</strong></div>
                 <p>Enter your private admin secret key above.</p>
-                <button type="button" className="demo-fill-btn" onClick={fillDemoCredentials}>Use demo email & password</button>
+                <div className="demo-hint-row"><span>Demo key</span><strong>MyAdminKey2026</strong></div>
+                <button type="button" className="demo-fill-btn" onClick={fillDemoCredentials}>Use all demo credentials</button>
               </>
             ) : (
               <span>Use the Login ID and password given to you by your HR or Admin team.</span>

@@ -482,6 +482,10 @@
 .login-header { margin-bottom: 28px; }
 .login-header h2 { font-size: 2rem; letter-spacing: -0.03em; }
 .login-header p { max-width: 330px; font-size: 0.86rem; line-height: 1.6; }
+.login-mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; background: #f0f5f1; border: 1px solid #e1ebe4; border-radius: 11px; }
+.login-mode-switch button { padding: 9px 8px; border: 0; border-radius: 8px; background: transparent; color: #718078; cursor: pointer; font-family: inherit; font-size: 0.75rem; font-weight: 700; transition: all 0.2s; }
+.login-mode-switch button.active { color: #176e43; background: #ffffff; box-shadow: 0 2px 7px rgba(23, 35, 31, 0.1); }
+.login-mode-switch button:hover:not(.active) { color: #176e43; }
 .login-form .form-group { margin-bottom: 20px; }
 .login-form .form-label { margin-bottom: 8px; color: #607067; }
 .login-form .form-input { padding: 13px 14px; background: #f6f9f7; border-color: #d6e2da; border-radius: 10px; font-size: 0.88rem; }
