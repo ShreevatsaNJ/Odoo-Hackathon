@@ -1,0 +1,4 @@
+/* Custom app layouts and overrides */
+.icon-text {
+  color: var(--accent-primary-light);
+}
