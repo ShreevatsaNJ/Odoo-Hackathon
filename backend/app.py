@@ -1,5 +1,5 @@
 import os
-from flask import Flask
+from flask import Flask, abort, send_from_directory
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
@@ -50,6 +50,19 @@ def create_app(config_name=None):
     @app.route('/api/health')
     def health():
         return {'status': 'healthy', 'app': 'Dayflow HRMS'}, 200
+
+    frontend_dist = os.path.abspath(os.path.join(app.root_path, '..', 'frontend', 'dist'))
+
+    @app.route('/', defaults={'path': ''})
+    @app.route('/<path:path>')
+    def serve_frontend(path):
+        if path.startswith('api/'):
+            abort(404)
+
+        requested_file = os.path.join(frontend_dist, path)
+        if path and os.path.isfile(requested_file):
+            return send_from_directory(frontend_dist, path)
+        return send_from_directory(frontend_dist, 'index.html')
 
     return app
 
