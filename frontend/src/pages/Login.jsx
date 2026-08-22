@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, ArrowLeft, ShieldCheck, Users, Sparkles } from 'lucide-react';
 import { WorkSphereLogo } from '../components/VectorIcons';
 import './Login.css';
 
@@ -43,14 +43,28 @@ export default function Login() {
       </div>
 
       <div className="login-wrapper">
-        {/* Back to Landing */}
-        <button className="back-to-landing" onClick={() => navigate('/')}>
-          <ArrowLeft size={18} />
-          <span>Back to Home</span>
-        </button>
+        <section className="login-showcase">
+          <div className="showcase-mark"><WorkSphereLogo size={44} /></div>
+          <p className="showcase-kicker">WorkSphere / 360</p>
+          <h1>Make every<br /><em>workday</em> count.</h1>
+          <p className="showcase-copy">One calm command center for people, time, and progress.</p>
+          <div className="showcase-rule"></div>
+          <div className="showcase-metrics">
+            <div><ShieldCheck size={17} /><span>Secure access</span></div>
+            <div><Users size={17} /><span>One connected team</span></div>
+            <div><Sparkles size={17} /><span>Smarter decisions</span></div>
+          </div>
+          <div className="showcase-orbit orbit-one"></div>
+          <div className="showcase-orbit orbit-two"></div>
+        </section>
 
-        {/* Auth Card */}
-        <div className="login-card">
+        <div className="login-panel">
+          <button className="back-to-landing" onClick={() => navigate('/')}>
+            <ArrowLeft size={17} />
+            <span>Back to Home</span>
+          </button>
+
+          <div className="login-card">
           {/* Brand */}
           <div className="login-brand">
             <WorkSphereLogo size={36} />
@@ -137,6 +151,7 @@ export default function Login() {
 
           <div className="demo-hint">
             <span>Demo password: <strong>admin123</strong>. The admin secret key is private and configurable in Profile → Security.</span>
+          </div>
           </div>
         </div>
       </div>
