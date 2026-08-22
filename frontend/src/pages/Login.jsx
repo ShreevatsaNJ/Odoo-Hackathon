@@ -34,6 +34,11 @@ export default function Login() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const fillDemoCredentials = () => {
+    setFormData({ ...formData, email: 'admin@dayflow.com', password: 'admin123' });
+    setError('');
+  };
+
   return (
     <div className="login-page">
       {/* Animated Background */}
@@ -150,7 +155,17 @@ export default function Login() {
           </div>
 
           <div className="demo-hint">
-            <span>Demo password: <strong>admin123</strong>. The admin secret key is private and configurable in Profile → Security.</span>
+            {loginRole === 'admin' ? (
+              <>
+                <div className="demo-hint-title">Demo admin access</div>
+                <div className="demo-hint-row"><span>Email</span><strong>admin@dayflow.com</strong></div>
+                <div className="demo-hint-row"><span>Password</span><strong>admin123</strong></div>
+                <p>Enter your private admin secret key above.</p>
+                <button type="button" className="demo-fill-btn" onClick={fillDemoCredentials}>Use demo email & password</button>
+              </>
+            ) : (
+              <span>Use the Login ID and password given to you by your HR or Admin team.</span>
+            )}
           </div>
           </div>
         </div>
