@@ -10,6 +10,7 @@ import { SuccessCheckmark } from '../components/VectorIcons';
 export default function Dashboard() {
   const { user, employee, isAdmin } = useAuth();
   const [todayAttendance, setTodayAttendance] = useState(null);
+  const [todaySessions, setTodaySessions] = useState([]);
   const [dashboardStats, setDashboardStats] = useState(null);
   const [leaveBalance, setLeaveBalance] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,6 +26,7 @@ export default function Dashboard() {
         leaveAPI.getBalance(),
       ]);
       setTodayAttendance(attendanceRes.data.attendance);
+      setTodaySessions(attendanceRes.data.sessions || []);
       setLeaveBalance(leaveRes.data.balances);
 
       if (isAdmin) {
@@ -42,6 +44,7 @@ export default function Dashboard() {
     try {
       const res = await attendanceAPI.checkIn();
       setTodayAttendance(res.data.attendance);
+      setTodaySessions(res.data.sessions || todaySessions);
     } catch (err) {
       alert(err.response?.data?.error || 'Check-in failed');
     }
@@ -51,6 +54,7 @@ export default function Dashboard() {
     try {
       const res = await attendanceAPI.checkOut();
       setTodayAttendance(res.data.attendance);
+      setTodaySessions(res.data.sessions || todaySessions);
     } catch (err) {
       alert(err.response?.data?.error || 'Check-out failed');
     }
@@ -114,6 +118,25 @@ export default function Dashboard() {
             <span>Out: <strong style={{ color: 'var(--text-primary)' }}>{formatTime(todayAttendance?.check_out)}</strong></span>
             {todayAttendance?.work_hours > 0 && (
               <span>Hours: <strong style={{ color: 'var(--success)' }}>{todayAttendance.work_hours}h</strong></span>
+            )}
+          </div>
+
+          <div style={{ marginBottom: 16, paddingTop: 12, borderTop: '1px solid var(--border-default)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+              <strong style={{ fontSize: '0.8rem', color: 'var(--text-primary)' }}>Today's login activity</strong>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{todaySessions.filter(session => session.logout_at).length} logout(s)</span>
+            </div>
+            {todaySessions.length === 0 ? (
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>No login activity recorded yet</span>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                {todaySessions.map((session, index) => (
+                  <div key={session.id || index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <span>Login {index + 1}: <strong style={{ color: 'var(--text-primary)' }}>{formatTime(session.login_at)}</strong></span>
+                    <span>Logout: <strong style={{ color: 'var(--text-primary)' }}>{formatTime(session.logout_at)}</strong></span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 

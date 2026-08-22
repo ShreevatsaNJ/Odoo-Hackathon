@@ -43,6 +43,10 @@ export default function Attendance() {
     return map[status] || 'badge-default';
   };
 
+  const formatTime = (value) => value
+    ? new Date(value).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+    : '--';
+
   return (
     <div className="page-container">
       <div className="page-header">
@@ -51,6 +55,7 @@ export default function Attendance() {
 
       {/* Admin: Team Summary */}
       {isAdmin && teamToday && (
+        <>
         <div className="stats-grid" style={{ marginBottom: 24 }}>
           <div className="stat-card">
             <div className="stat-icon" style={{ background: 'var(--info-bg)', color: 'var(--info)' }}>
@@ -74,6 +79,27 @@ export default function Attendance() {
             <div className="stat-label">Total Employees</div>
           </div>
         </div>
+        <div className="table-container" style={{ marginBottom: 24 }}>
+          <div className="table-header">
+            <h3><Clock size={18} /> Today's Login/Logout Activity</h3>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Employee</th><th>Login Times</th><th>Logout Times</th><th>Logout Count</th></tr>
+            </thead>
+            <tbody>
+              {teamToday.records.map(record => (
+                <tr key={record.employee_code}>
+                  <td><strong>{record.employee_name}</strong><br /><span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{record.employee_code}</span></td>
+                  <td>{record.sessions?.map(session => formatTime(session.login_at)).join(', ') || '--'}</td>
+                  <td>{record.sessions?.filter(session => session.logout_at).map(session => formatTime(session.logout_at)).join(', ') || '--'}</td>
+                  <td><span className="badge badge-info">{record.logout_count || 0}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        </>
       )}
 
       {/* Attendance History Table */}

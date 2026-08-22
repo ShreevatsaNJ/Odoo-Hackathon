@@ -4,6 +4,7 @@ from models import db
 from models.user import User
 from models.employee import Employee
 from models.attendance import Attendance
+from models.attendance_session import AttendanceSession
 from datetime import datetime, date
 
 attendance_bp = Blueprint('attendance', __name__, url_prefix='/api/attendance')
@@ -82,7 +83,13 @@ def get_today_attendance():
         return jsonify({'error': 'Employee profile not found'}), 404
 
     record = Attendance.query.filter_by(employee_id=employee.id, date=date.today()).first()
-    return jsonify({'attendance': record.to_dict() if record else None}), 200
+    sessions = AttendanceSession.query.filter_by(
+        employee_id=employee.id, date=date.today()
+    ).order_by(AttendanceSession.login_at.asc()).all()
+    return jsonify({
+        'attendance': record.to_dict() if record else None,
+        'sessions': [session.to_dict() for session in sessions],
+    }), 200
 
 
 @attendance_bp.route('/history', methods=['GET'])
@@ -144,6 +151,11 @@ def get_team_today():
         entry = attendance.to_dict()
         entry['employee_name'] = employee.full_name
         entry['employee_code'] = employee.employee_id
+        sessions = AttendanceSession.query.filter_by(
+            employee_id=employee.id, date=today
+        ).order_by(AttendanceSession.login_at.asc()).all()
+        entry['sessions'] = [session.to_dict() for session in sessions]
+        entry['logout_count'] = sum(1 for session in sessions if session.logout_at)
         result.append(entry)
 
     total_employees = Employee.query.filter_by(status='active').count()

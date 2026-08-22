@@ -37,6 +37,7 @@ api.interceptors.response.use(
 // --- Auth ---
 export const authAPI = {
   login: (data) => api.post('/auth/login', data),
+  logout: () => api.post('/auth/logout'),
   provision: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
   changePassword: (data) => api.put('/auth/change-password', data),

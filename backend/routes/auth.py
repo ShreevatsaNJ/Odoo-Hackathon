@@ -6,6 +6,8 @@ from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identi
 from models import db
 from models.user import User
 from models.employee import Employee
+from models.attendance import Attendance
+from models.attendance_session import AttendanceSession
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
@@ -121,11 +123,55 @@ def login():
     access_token = create_access_token(identity=str(user.id))
     employee = Employee.query.filter_by(user_id=user.id).first()
 
+    if employee:
+        now = datetime.utcnow()
+        today = now.date()
+        session = AttendanceSession(
+            employee_id=employee.id,
+            date=today,
+            login_at=now,
+        )
+        db.session.add(session)
+        attendance = Attendance.query.filter_by(employee_id=employee.id, date=today).first()
+        if not attendance:
+            attendance = Attendance(employee_id=employee.id, date=today, check_in=now, status='present')
+            db.session.add(attendance)
+        elif not attendance.check_in or now < attendance.check_in:
+            attendance.check_in = now
+        db.session.commit()
+
     return jsonify({
         'access_token': access_token,
         'user': user.to_dict(),
         'employee': employee.to_dict() if employee else None,
     }), 200
+
+
+@auth_bp.route('/logout', methods=['POST'])
+@jwt_required()
+def logout():
+    """Close the current login session and update today's attendance summary."""
+    user_id = int(get_jwt_identity())
+    employee = Employee.query.filter_by(user_id=user_id).first()
+    if employee:
+        now = datetime.utcnow()
+        session = AttendanceSession.query.filter_by(
+            employee_id=employee.id,
+            date=now.date(),
+            logout_at=None,
+        ).order_by(AttendanceSession.login_at.desc()).first()
+        if session:
+            session.logout_at = now
+
+        attendance = Attendance.query.filter_by(employee_id=employee.id, date=now.date()).first()
+        if attendance:
+            attendance.check_out = now
+            attendance.calculate_work_hours()
+            if attendance.work_hours < 4:
+                attendance.status = 'half_day'
+        db.session.commit()
+
+    return jsonify({'message': 'Logged out successfully'}), 200
 
 
 @auth_bp.route('/me', methods=['GET'])

@@ -34,7 +34,12 @@ export function AuthProvider({ children }) {
     return res.data;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      if (localStorage.getItem('dayflow_token')) await authAPI.logout();
+    } catch (error) {
+      console.error('Failed to record logout:', error);
+    }
     localStorage.removeItem('dayflow_token');
     localStorage.removeItem('dayflow_user');
     localStorage.removeItem('dayflow_employee');

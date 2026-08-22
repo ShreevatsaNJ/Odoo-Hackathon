@@ -26,6 +26,7 @@ def create_app(config_name=None):
         from models.user import User
         from models.employee import Employee, Department
         from models.attendance import Attendance
+        from models.attendance_session import AttendanceSession
         from models.leave import LeaveType, LeaveRequest
         from models.payroll import Payroll
 
