@@ -15,6 +15,10 @@ export default function Profile() {
   const [passLoading, setPassLoading] = useState(false);
   const [passSuccess, setPassSuccess] = useState('');
   const [passError, setPassError] = useState('');
+  const [secretData, setSecretData] = useState({ current_secret: '', new_secret: '', confirm_secret: '' });
+  const [secretLoading, setSecretLoading] = useState(false);
+  const [secretMessage, setSecretMessage] = useState('');
+  const [secretError, setSecretError] = useState('');
 
   // Editable Profile Form states
   const [profileData, setProfileData] = useState({
@@ -85,6 +89,29 @@ export default function Profile() {
       setPassError(err.response?.data?.error || 'Password update failed');
     } finally {
       setPassLoading(false);
+    }
+  };
+
+  const handleSecretChange = async (e) => {
+    e.preventDefault();
+    setSecretError('');
+    setSecretMessage('');
+    if (secretData.new_secret !== secretData.confirm_secret) {
+      setSecretError('Secret keys do not match');
+      return;
+    }
+    setSecretLoading(true);
+    try {
+      await authAPI.setAdminSecret({
+        current_secret: secretData.current_secret,
+        new_secret: secretData.new_secret,
+      });
+      setSecretMessage('Admin secret updated successfully. Use the new key next time you log in.');
+      setSecretData({ current_secret: '', new_secret: '', confirm_secret: '' });
+    } catch (err) {
+      setSecretError(err.response?.data?.error || 'Admin secret update failed');
+    } finally {
+      setSecretLoading(false);
     }
   };
 
@@ -388,6 +415,32 @@ export default function Profile() {
                 <button type="button" className="btn btn-primary" onClick={handlePasswordChange} disabled={passLoading}>
                   {passLoading ? <span className="spinner"></span> : <><KeyRound size={16} /> Update Password</>}
                 </button>
+
+                {(user?.role === 'admin' || user?.role === 'hr') && (
+                  <form onSubmit={handleSecretChange} style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border-default)' }}>
+                    <h4 style={{ marginBottom: 8 }}>Admin Secret Key</h4>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 16 }}>Set your personal admin key. It protects Admin Login from employee accounts.</p>
+                    {secretMessage && <div className="badge badge-success" style={{ width: '100%', padding: 12, marginBottom: 16 }}>{secretMessage}</div>}
+                    {secretError && <div className="badge badge-danger" style={{ width: '100%', padding: 12, marginBottom: 16 }}>{secretError}</div>}
+                    <div className="form-group">
+                      <label className="form-label">Current Admin Secret</label>
+                      <input type="password" className="form-input" value={secretData.current_secret} onChange={e => setSecretData({ ...secretData, current_secret: e.target.value })} required />
+                    </div>
+                    <div className="grid-2">
+                      <div className="form-group">
+                        <label className="form-label">New Admin Secret</label>
+                        <input type="password" className="form-input" minLength={8} value={secretData.new_secret} onChange={e => setSecretData({ ...secretData, new_secret: e.target.value })} required />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Confirm New Secret</label>
+                        <input type="password" className="form-input" minLength={8} value={secretData.confirm_secret} onChange={e => setSecretData({ ...secretData, confirm_secret: e.target.value })} required />
+                      </div>
+                    </div>
+                    <button type="submit" className="btn btn-primary" disabled={secretLoading}>
+                      {secretLoading ? <span className="spinner"></span> : <><Shield size={16} /> Save Admin Secret</>}
+                    </button>
+                  </form>
+                )}
               </div>
             )}
 

@@ -8,6 +8,8 @@ from models.user import User
 from models.employee import Employee
 from models.attendance import Attendance
 from models.attendance_session import AttendanceSession
+from models.admin_security import AdminSecurity
+from werkzeug.security import generate_password_hash, check_password_hash
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
@@ -120,8 +122,11 @@ def login():
         return jsonify({'error': 'Use Employee Login for this account'}), 403
     if requested_role == 'employee' and user.role in ('admin', 'hr'):
         return jsonify({'error': 'Use Admin Login for this account'}), 403
-    if requested_role == 'admin' and admin_secret != current_app.config['ADMIN_SECRET_KEY']:
-        return jsonify({'error': 'Invalid admin secret key'}), 403
+    if requested_role == 'admin':
+        saved_secret = AdminSecurity.query.first()
+        valid_secret = check_password_hash(saved_secret.secret_hash, admin_secret) if saved_secret else admin_secret == current_app.config['ADMIN_SECRET_KEY']
+        if not valid_secret:
+            return jsonify({'error': 'Invalid admin secret key'}), 403
 
     access_token = create_access_token(identity=str(user.id))
     employee = Employee.query.filter_by(user_id=user.id).first()
@@ -175,6 +180,34 @@ def logout():
         db.session.commit()
 
     return jsonify({'message': 'Logged out successfully'}), 200
+
+
+@auth_bp.route('/admin-secret', methods=['PUT'])
+@jwt_required()
+def set_admin_secret():
+    """Let an authenticated admin choose a personal secret key."""
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user or user.role not in ('admin', 'hr'):
+        return jsonify({'error': 'Only Admin or HR can update the admin secret'}), 403
+
+    data = request.get_json() or {}
+    new_secret = data.get('new_secret', '').strip()
+    current_secret = data.get('current_secret', '')
+    if len(new_secret) < 8:
+        return jsonify({'error': 'Admin secret must be at least 8 characters'}), 400
+
+    saved_secret = AdminSecurity.query.first()
+    current_valid = check_password_hash(saved_secret.secret_hash, current_secret) if saved_secret else current_secret == current_app.config['ADMIN_SECRET_KEY']
+    if not current_valid:
+        return jsonify({'error': 'Current admin secret is incorrect'}), 403
+
+    if saved_secret:
+        saved_secret.secret_hash = generate_password_hash(new_secret)
+    else:
+        db.session.add(AdminSecurity(secret_hash=generate_password_hash(new_secret)))
+    db.session.commit()
+    return jsonify({'message': 'Admin secret updated successfully'}), 200
 
 
 @auth_bp.route('/me', methods=['GET'])

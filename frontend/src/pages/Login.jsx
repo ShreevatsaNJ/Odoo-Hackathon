@@ -136,7 +136,7 @@ export default function Login() {
           </div>
 
           <div className="demo-hint">
-            <span>Demo: <strong>admin@dayflow.com</strong> / <strong>admin123</strong> / key <strong>WORKSPHERE-ADMIN-2025</strong></span>
+            <span>Demo password: <strong>admin123</strong>. The admin secret key is private and configurable in Profile → Security.</span>
           </div>
         </div>
       </div>

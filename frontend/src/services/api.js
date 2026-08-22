@@ -38,6 +38,7 @@ api.interceptors.response.use(
 export const authAPI = {
   login: (data) => api.post('/auth/login', data),
   logout: () => api.post('/auth/logout'),
+  setAdminSecret: (data) => api.put('/auth/admin-secret', data),
   provision: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
   changePassword: (data) => api.put('/auth/change-password', data),
