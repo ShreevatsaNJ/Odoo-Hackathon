@@ -26,8 +26,8 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const login = async (email, password, role) => {
-    const res = await authAPI.login({ email, password, role });
+  const login = async (email, password, role, adminSecret) => {
+    const res = await authAPI.login({ email, password, role, admin_secret: adminSecret });
     localStorage.setItem('dayflow_token', res.data.access_token);
     setUser(res.data.user);
     setEmployee(res.data.employee);

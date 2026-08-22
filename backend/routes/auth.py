@@ -98,6 +98,7 @@ def login():
     login_identifier = data.get('email') or data.get('login_id')
     password = data.get('password')
     requested_role = data.get('role')
+    admin_secret = data.get('admin_secret')
 
     if not login_identifier or not password:
         return jsonify({'error': 'Login ID/Email and password are required'}), 400
@@ -119,6 +120,8 @@ def login():
         return jsonify({'error': 'Use Employee Login for this account'}), 403
     if requested_role == 'employee' and user.role in ('admin', 'hr'):
         return jsonify({'error': 'Use Admin Login for this account'}), 403
+    if requested_role == 'admin' and admin_secret != current_app.config['ADMIN_SECRET_KEY']:
+        return jsonify({'error': 'Invalid admin secret key'}), 403
 
     access_token = create_access_token(identity=str(user.id))
     employee = Employee.query.filter_by(user_id=user.id).first()

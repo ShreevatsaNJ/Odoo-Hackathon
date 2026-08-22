@@ -76,6 +76,10 @@ def get_employees():
 def get_employee(emp_id):
     """Get a single employee's full profile."""
     employee = Employee.query.get_or_404(emp_id)
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if user.role not in ('admin', 'hr', 'manager') and employee.user_id != user_id:
+        return jsonify({'error': 'You can only view your own profile'}), 403
     return jsonify({'employee': employee.to_dict()}), 200
 
 

@@ -21,6 +21,7 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = 86400  # 24 hours in seconds
 
     COMPANY_NAME = os.getenv('COMPANY_NAME', 'WorkSphere')
+    ADMIN_SECRET_KEY = os.getenv('ADMIN_SECRET_KEY', 'WORKSPHERE-ADMIN-2025')
 
     # Gemini AI
     GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')

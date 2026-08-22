@@ -6,7 +6,7 @@ import { WorkSphereLogo } from '../components/VectorIcons';
 import './Login.css';
 
 export default function Login() {
-  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [formData, setFormData] = useState({ email: '', password: '', admin_secret: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,7 +21,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await login(formData.email, formData.password, loginRole);
+      await login(formData.email, formData.password, loginRole, formData.admin_secret);
       navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Authentication failed');
@@ -104,6 +104,21 @@ export default function Login() {
               </div>
             </div>
 
+            {loginRole === 'admin' && (
+              <div className="form-group">
+                <label className="form-label">Admin Secret Key</label>
+                <input
+                  type="password"
+                  name="admin_secret"
+                  className="form-input"
+                  placeholder="Enter your private admin key"
+                  value={formData.admin_secret}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            )}
+
             <button type="submit" className="login-submit-btn" disabled={loading}>
               {loading ? (
                 <span className="spinner"></span>
@@ -121,7 +136,7 @@ export default function Login() {
           </div>
 
           <div className="demo-hint">
-            <span>Demo: <strong>admin@dayflow.com</strong> / <strong>admin123</strong></span>
+            <span>Demo: <strong>admin@dayflow.com</strong> / <strong>admin123</strong> / key <strong>WORKSPHERE-ADMIN-2025</strong></span>
           </div>
         </div>
       </div>
