@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
 import { WorkSphereLogo } from '../components/VectorIcons';
@@ -12,6 +12,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const loginRole = searchParams.get('role') === 'admin' ? 'admin' : 'employee';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,7 +21,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await login(formData.email, formData.password);
+      await login(formData.email, formData.password, loginRole);
       navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Authentication failed');
@@ -61,19 +63,19 @@ export default function Login() {
           {/* Header */}
           <div className="login-header">
             <h2>Welcome back</h2>
-            <p>Sign in with your Login ID or email to access your HR workspace</p>
+            <p>{loginRole === 'admin' ? 'Admin and HR access to the complete workforce workspace' : 'Employee access using your generated Login ID or work email'}</p>
           </div>
 
           {error && <div className="login-error">{error}</div>}
 
           <form onSubmit={handleSubmit} className="login-form">
             <div className="form-group">
-              <label className="form-label">Login ID or Email</label>
+              <label className="form-label">{loginRole === 'admin' ? 'Admin Email' : 'Employee Login ID or Email'}</label>
               <input
                 type="text"
                 name="email"
                 className="form-input"
-                placeholder="e.g. WSDO20250001 or admin@dayflow.com"
+                placeholder={loginRole === 'admin' ? 'admin@dayflow.com' : 'e.g. JODO20250001 or employee@company.com'}
                 value={formData.email}
                 onChange={handleChange}
                 required

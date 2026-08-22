@@ -77,11 +77,11 @@ export default function Landing() {
             <a href="#stats">About</a>
           </nav>
           <div className="land-nav-actions">
-            <button className="land-btn-ghost" onClick={() => navigate('/login')}>
-              Sign In
+            <button className="land-btn-ghost" onClick={() => navigate('/login?role=employee')}>
+              Employee Login
             </button>
-            <button className="land-btn-primary" onClick={() => navigate('/login')}>
-              Get Started <ArrowRight size={16} />
+            <button className="land-btn-primary" onClick={() => navigate('/login?role=admin')}>
+              Admin Login <ArrowRight size={16} />
             </button>
           </div>
         </div>
@@ -103,13 +103,11 @@ export default function Landing() {
             of your HR operations into one intelligent, seamless platform.
           </p>
           <div className="hero-actions">
-            <button className="hero-btn-primary" onClick={() => navigate('/login')}>
-              Launch Dashboard <ArrowRight size={18} />
+            <button className="hero-btn-primary" onClick={() => navigate('/login?role=employee')}>
+              Employee Login <ArrowRight size={18} />
             </button>
-            <button className="hero-btn-outline" onClick={() => {
-              document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-            }}>
-              Explore Features <ChevronRight size={18} />
+            <button className="hero-btn-outline" onClick={() => navigate('/login?role=admin')}>
+              Admin Login <ChevronRight size={18} />
             </button>
           </div>
 
@@ -164,11 +162,11 @@ export default function Landing() {
                 intelligent, automated, and beautifully designed.
               </p>
               <div className="cta-actions">
-                <button className="hero-btn-primary" onClick={() => navigate('/login')}>
-                  Get Started Now <ArrowRight size={18} />
+                <button className="hero-btn-primary" onClick={() => navigate('/login?role=admin')}>
+                  Admin Login <ArrowRight size={18} />
                 </button>
-                <button className="hero-btn-outline" onClick={() => navigate('/login')}>
-                  Sign In to Demo <ChevronRight size={18} />
+                <button className="hero-btn-outline" onClick={() => navigate('/login?role=employee')}>
+                  Employee Login <ChevronRight size={18} />
                 </button>
               </div>
               <p className="cta-demo-hint">

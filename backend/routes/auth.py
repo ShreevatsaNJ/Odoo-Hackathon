@@ -32,17 +32,19 @@ def register():
     except (TypeError, ValueError):
         return jsonify({'error': 'Joining date must use YYYY-MM-DD format'}), 400
 
-    company_prefix = ''.join(char for char in current_app.config['COMPANY_NAME'] if char.isalnum())[:2].upper().ljust(2, 'X')
+    first_name_prefix = ''.join(char for char in data['first_name'] if char.isalnum())[:2].upper().ljust(2, 'X')
     last_name_prefix = ''.join(char for char in data['last_name'] if char.isalnum())[:2].upper().ljust(2, 'X')
     serial = Employee.query.filter(
         db.extract('year', Employee.date_of_joining) == joining_date.year
     ).count() + 1
-    generated_emp_code = f'{company_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
+    generated_emp_code = f'{first_name_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
     while Employee.query.filter_by(employee_id=generated_emp_code).first():
         serial += 1
         generated_emp_code = f'{company_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
 
-    temporary_password = ''.join(secrets.choice(string.ascii_letters + string.digits + '!@#$%') for _ in range(14))
+    temporary_password = data.get('password') or ''.join(
+        secrets.choice(string.ascii_letters + string.digits + '!@#$%') for _ in range(14)
+    )
     user = User(email=data['email'], role='employee')
     user.set_password(temporary_password)
     db.session.add(user)
@@ -93,6 +95,7 @@ def login():
 
     login_identifier = data.get('email') or data.get('login_id')
     password = data.get('password')
+    requested_role = data.get('role')
 
     if not login_identifier or not password:
         return jsonify({'error': 'Login ID/Email and password are required'}), 400
@@ -109,6 +112,11 @@ def login():
 
     if not user.is_active:
         return jsonify({'error': 'Account is deactivated'}), 403
+
+    if requested_role == 'admin' and user.role not in ('admin', 'hr'):
+        return jsonify({'error': 'Use Employee Login for this account'}), 403
+    if requested_role == 'employee' and user.role in ('admin', 'hr'):
+        return jsonify({'error': 'Use Admin Login for this account'}), 403
 
     access_token = create_access_token(identity=str(user.id))
     employee = Employee.query.filter_by(user_id=user.id).first()

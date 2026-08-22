@@ -24,7 +24,7 @@ export default function Employees() {
   const [createdCredentials, setCreatedCredentials] = useState(null);
   const [createForm, setCreateForm] = useState({
     first_name: '', last_name: '', email: '', date_of_joining: '',
-    department_id: '', designation: '', base_salary: 50000, phone: ''
+    department_id: '', designation: '', base_salary: 50000, phone: '', password: ''
   });
 
   useEffect(() => { loadData(); }, [page, search, deptFilter]);
@@ -62,7 +62,7 @@ export default function Employees() {
       setCreatedCredentials(response.data.credentials);
       setCreateForm({
         first_name: '', last_name: '', email: '', date_of_joining: '',
-        department_id: '', designation: '', base_salary: 50000, phone: ''
+        department_id: '', designation: '', base_salary: 50000, phone: '', password: ''
       });
       loadData();
     } catch (err) {
@@ -199,6 +199,10 @@ export default function Employees() {
               <div className="form-group">
                 <label className="form-label">Work Email</label>
                 <input type="email" className="form-input" name="email" value={createForm.email} onChange={e => setCreateForm({ ...createForm, email: e.target.value })} required />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Initial Password</label>
+                <input type="password" className="form-input" name="password" value={createForm.password} onChange={e => setCreateForm({ ...createForm, password: e.target.value })} minLength={6} required />
               </div>
               <div className="form-row">
                 <div className="form-group">
