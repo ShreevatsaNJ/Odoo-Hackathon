@@ -1,4 +1,7 @@
-from flask import Blueprint, request, jsonify
+import secrets
+import string
+from datetime import datetime
+from flask import Blueprint, current_app, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from models import db
 from models.user import User
@@ -8,30 +11,42 @@ auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
 
 @auth_bp.route('/register', methods=['POST'])
+@jwt_required()
 def register():
-    """Register a new user and create an employee profile."""
+    """Create an employee account for an admin or HR user."""
+    creator = User.query.get(int(get_jwt_identity()))
+    if not creator or creator.role not in ('admin', 'hr'):
+        return jsonify({'error': 'Only Admin or HR can create employee accounts'}), 403
+
     data = request.get_json()
 
-    if not data or not data.get('email') or not data.get('password'):
-        return jsonify({'error': 'Email and password are required'}), 400
+    required_fields = ('email', 'first_name', 'last_name', 'date_of_joining')
+    if not data or any(not data.get(field) for field in required_fields):
+        return jsonify({'error': 'Email, first name, last name, and joining date are required'}), 400
 
     if User.query.filter_by(email=data['email']).first():
         return jsonify({'error': 'Email already registered'}), 409
 
-    user = User(
-        email=data['email'],
-        role=data.get('role', 'employee')
-    )
-    user.set_password(data['password'])
+    try:
+        joining_date = datetime.strptime(data['date_of_joining'], '%Y-%m-%d').date()
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Joining date must use YYYY-MM-DD format'}), 400
+
+    company_prefix = ''.join(char for char in current_app.config['COMPANY_NAME'] if char.isalnum())[:2].upper().ljust(2, 'X')
+    last_name_prefix = ''.join(char for char in data['last_name'] if char.isalnum())[:2].upper().ljust(2, 'X')
+    serial = Employee.query.filter(
+        db.extract('year', Employee.date_of_joining) == joining_date.year
+    ).count() + 1
+    generated_emp_code = f'{company_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
+    while Employee.query.filter_by(employee_id=generated_emp_code).first():
+        serial += 1
+        generated_emp_code = f'{company_prefix}{last_name_prefix}{joining_date.year}{serial:04d}'
+
+    temporary_password = ''.join(secrets.choice(string.ascii_letters + string.digits + '!@#$%') for _ in range(14))
+    user = User(email=data['email'], role='employee')
+    user.set_password(temporary_password)
     db.session.add(user)
     db.session.flush()  # Get the user ID
-
-    # Generate Odoo India Employee Code format: OI + FN[:2] + LN[:2] + YEAR + SERIAL
-    fn = (data.get('first_name') or 'EM')[:2].upper().ljust(2, 'X')
-    ln = (data.get('last_name') or 'PL')[:2].upper().ljust(2, 'X')
-    year = datetime.now().year
-    count_this_year = Employee.query.count() + 1
-    generated_emp_code = f"OI{fn}{ln}{year}{count_this_year:04d}"
 
     wage = float(data.get('base_salary', 50000.0))
     basic = round(wage * 0.50, 2)
@@ -50,7 +65,7 @@ def register():
         phone=data.get('phone', ''),
         department_id=data.get('department_id'),
         designation=data.get('designation', ''),
-        date_of_joining=data.get('date_of_joining', datetime.now().date()),
+        date_of_joining=joining_date,
         base_salary=wage,
         hra=hra,
         performance_bonus=perf_bonus,
@@ -60,11 +75,13 @@ def register():
     db.session.add(employee)
     db.session.commit()
 
-    access_token = create_access_token(identity=str(user.id))
     return jsonify({
-        'message': 'Registration successful',
-        'access_token': access_token,
-        'user': user.to_dict(),
+        'message': 'Employee account created successfully',
+        'credentials': {
+            'login_id': generated_emp_code,
+            'email': user.email,
+            'temporary_password': temporary_password,
+        },
         'employee': employee.to_dict(),
     }), 201
 

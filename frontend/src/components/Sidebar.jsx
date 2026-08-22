@@ -7,7 +7,7 @@ import {
 import { useState } from 'react';
 import './Sidebar.css';
 
-import { DayflowLogo } from './VectorIcons';
+import { WorkSphereLogo } from './VectorIcons';
 
 export default function Sidebar() {
   const { user, logout, isAdmin } = useAuth();
@@ -39,8 +39,8 @@ export default function Sidebar() {
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
       <div className="sidebar-brand">
-        <DayflowLogo size={34} />
-        {!collapsed && <span className="brand-text">Dayflow</span>}
+        <WorkSphereLogo size={34} />
+        {!collapsed && <span className="brand-text">WorkSphere</span>}
         <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)}>
           {collapsed ? <Menu size={18} /> : <ChevronLeft size={18} />}
         </button>

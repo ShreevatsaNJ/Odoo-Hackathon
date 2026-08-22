@@ -4,7 +4,7 @@
   left: 0;
   width: var(--sidebar-width);
   height: 100vh;
-  background: var(--bg-secondary);
+  background: #ffffff;
   border-right: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;

@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Attendance from './pages/Attendance';
@@ -26,6 +27,21 @@ function PrivateRoute({ children }) {
   }
 
   return user ? children : <Navigate to="/login" replace />;
+}
+
+// Guest Route — redirect logged-in users away from /login only
+function GuestRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex-center" style={{ height: '100vh', width: '100vw' }}>
+        <div className="spinner" style={{ width: 40, height: 40 }}></div>
+      </div>
+    );
+  }
+
+  return user ? <Navigate to="/dashboard" replace /> : children;
 }
 
 // Layout wrapper for authenticated users
@@ -56,7 +72,8 @@ function App() {
     <Router>
       <AuthProvider>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route
             path="/*"
             element={

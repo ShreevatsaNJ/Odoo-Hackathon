@@ -1,19 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { DayflowLogo } from '../components/VectorIcons';
+import { Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
+import { WorkSphereLogo } from '../components/VectorIcons';
 import './Login.css';
 
 export default function Login() {
-  const [isRegister, setIsRegister] = useState(false);
-  const [formData, setFormData] = useState({
-    email: '', password: '', first_name: '', last_name: '', phone: '',
-  });
+  const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -22,14 +19,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      if (isRegister) {
-        await register(formData);
-      } else {
-        await login(formData.email, formData.password);
-      }
-      navigate('/dashboard');
+      await login(formData.email, formData.password);
+      navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong');
+      setError(err.response?.data?.error || 'Authentication failed');
     } finally {
       setLoading(false);
     }
@@ -41,63 +34,46 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-bg">
-        <div className="login-orb orb-1"></div>
-        <div className="login-orb orb-2"></div>
-        <div className="login-orb orb-3"></div>
+      {/* Animated Background */}
+      <div className="login-bg-effects">
+        <div className="login-orb login-orb-1"></div>
+        <div className="login-orb login-orb-2"></div>
       </div>
 
-      <div className="login-container">
+      <div className="login-wrapper">
+        {/* Back to Landing */}
+        <button className="back-to-landing" onClick={() => navigate('/')}>
+          <ArrowLeft size={18} />
+          <span>Back to Home</span>
+        </button>
+
+        {/* Auth Card */}
         <div className="login-card">
-          <div className="login-header">
-            <div className="login-brand">
-              <DayflowLogo size={48} />
-              <h1>Dayflow</h1>
+          {/* Brand */}
+          <div className="login-brand">
+            <WorkSphereLogo size={36} />
+            <div>
+              <h1 className="login-brand-name">WorkSphere</h1>
+              <p className="login-brand-tag">360° Workforce Ecosystem</p>
             </div>
-            <p className="login-subtitle">
-              {isRegister ? 'Create your account' : 'Welcome back! Sign in to continue'}
-            </p>
+          </div>
+
+          {/* Header */}
+          <div className="login-header">
+            <h2>Welcome back</h2>
+            <p>Sign in with your Login ID or email to access your HR workspace</p>
           </div>
 
           {error && <div className="login-error">{error}</div>}
 
           <form onSubmit={handleSubmit} className="login-form">
-            {isRegister && (
-              <div className="form-row">
-                <div className="form-group">
-                  <label className="form-label">First Name</label>
-                  <input
-                    type="text"
-                    name="first_name"
-                    className="form-input"
-                    placeholder="John"
-                    value={formData.first_name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Last Name</label>
-                  <input
-                    type="text"
-                    name="last_name"
-                    className="form-input"
-                    placeholder="Doe"
-                    value={formData.last_name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </div>
-            )}
-
             <div className="form-group">
-              <label className="form-label">{isRegister ? 'Work Email' : 'Login ID or Email'}</label>
+              <label className="form-label">Login ID or Email</label>
               <input
-                type={isRegister ? 'email' : 'text'}
+                type="text"
                 name="email"
                 className="form-input"
-                placeholder={isRegister ? 'you@company.com' : 'e.g. OIJODO20250001 or admin@dayflow.com'}
+                placeholder="e.g. WSDO20250001 or admin@dayflow.com"
                 value={formData.email}
                 onChange={handleChange}
                 required
@@ -126,26 +102,12 @@ export default function Login() {
               </div>
             </div>
 
-            {isRegister && (
-              <div className="form-group">
-                <label className="form-label">Phone</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  className="form-input"
-                  placeholder="+91 98765 43210"
-                  value={formData.phone}
-                  onChange={handleChange}
-                />
-              </div>
-            )}
-
-            <button type="submit" className="btn btn-primary login-btn" disabled={loading}>
+            <button type="submit" className="login-submit-btn" disabled={loading}>
               {loading ? (
                 <span className="spinner"></span>
               ) : (
                 <>
-                  {isRegister ? 'Create Account' : 'Sign In'}
+                  Sign In
                   <ArrowRight size={18} />
                 </>
               )}
@@ -153,19 +115,12 @@ export default function Login() {
           </form>
 
           <div className="login-footer">
-            <p>
-              {isRegister ? 'Already have an account?' : "Don't have an account?"}
-              <button className="toggle-btn" onClick={() => { setIsRegister(!isRegister); setError(''); }}>
-                {isRegister ? 'Sign In' : 'Sign Up'}
-              </button>
-            </p>
+            <p>Accounts are created by your HR or Admin team.</p>
           </div>
 
-          {!isRegister && (
-            <div className="demo-credentials">
-              <p>Demo: <strong>admin@dayflow.com</strong> / <strong>admin123</strong></p>
-            </div>
-          )}
+          <div className="demo-hint">
+            <span>Demo: <strong>admin@dayflow.com</strong> / <strong>admin123</strong></span>
+          </div>
         </div>
       </div>
     </div>

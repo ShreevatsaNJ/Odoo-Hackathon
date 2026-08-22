@@ -1,6 +1,6 @@
 import React from 'react';
 
-export function DayflowLogo({ size = 36, className = "" }) {
+export function WorkSphereLogo({ size = 36, className = "" }) {
   return (
     <svg
       width={size}
@@ -12,49 +12,83 @@ export function DayflowLogo({ size = 36, className = "" }) {
       style={{ display: 'inline-block', verticalAlign: 'middle' }}
     >
       <defs>
-        <linearGradient id="dfGradientPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6366f1" />
-          <stop offset="50%" stopColor="#8b5cf6" />
-          <stop offset="100%" stopColor="#a855f7" />
+        {/* Core Sphere Gradients - Emerald & Teal */}
+        <linearGradient id="wsCoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#059669" />
+          <stop offset="50%" stopColor="#10b981" />
+          <stop offset="100%" stopColor="#0d9488" />
         </linearGradient>
-        <linearGradient id="dfGradientAccent" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="100%" stopColor="#818cf8" />
+
+        <linearGradient id="wsOrbitGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#34d399" />
+          <stop offset="100%" stopColor="#059669" />
         </linearGradient>
-        <filter id="dfGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3" result="blur" />
+
+        <linearGradient id="wsOrbitGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#14b8a6" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+
+        <radialGradient id="wsSphereShine" cx="30%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+          <stop offset="50%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.25" />
+        </radialGradient>
+
+        <filter id="wsGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="blur" />
           <feComposite in="SourceGraphic" in2="blur" operator="over" />
         </filter>
       </defs>
-      
-      {/* Background rounded squircle */}
-      <rect width="48" height="48" rx="12" fill="url(#dfGradientPrimary)" />
-      
-      {/* Vector Dynamic D Symbol */}
+
+      {/* Central Modern Sphere */}
+      <circle cx="24" cy="24" r="13" fill="url(#wsCoreGradient)" />
+      <circle cx="24" cy="24" r="13" fill="url(#wsSphereShine)" />
+
+      {/* Dynamic Work 'W' Ribbon across the Sphere */}
       <path
-        d="M14 12H24C30.6274 12 36 17.3726 36 24C36 30.6274 30.6274 36 24 36H14V12Z"
-        fill="white"
-        fillOpacity="0.15"
-      />
-      <path
-        d="M16 15H23.5C28.1944 15 32 18.8056 32 23.5C32 28.1944 28.1944 32 23.5 32H16V15Z"
-        stroke="white"
-        strokeWidth="3.5"
+        d="M17 19L21 28L24 22L27 28L31 19"
+        stroke="#ffffff"
+        strokeWidth="2.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      
-      {/* Flow Wave Accent */}
-      <path
-        d="M20 28C22 28 24 21 28 21C30 21 31.5 22.5 32 24"
-        stroke="url(#dfGradientAccent)"
-        strokeWidth="3"
+
+      {/* Orbital Ring 1 (Slight Angle) */}
+      <ellipse
+        cx="24"
+        cy="24"
+        rx="21"
+        ry="8"
+        transform="rotate(-25 24 24)"
+        stroke="url(#wsOrbitGradient1)"
+        strokeWidth="2"
+        strokeDasharray="40 10 20 8"
         strokeLinecap="round"
       />
-      <circle cx="32" cy="24" r="2.5" fill="#38bdf8" filter="url(#dfGlow)" />
+
+      {/* Satellite Node / Orbital Energy Dot */}
+      <circle
+        cx="41"
+        cy="16"
+        r="3"
+        fill="#38bdf8"
+        filter="url(#wsGlow)"
+      />
+
+      <circle
+        cx="7"
+        cy="32"
+        r="2"
+        fill="#818cf8"
+        filter="url(#wsGlow)"
+      />
     </svg>
   );
 }
+
+// Alias for backwards compatibility if needed
+export const DayflowLogo = WorkSphereLogo;
 
 export function StatusIndicator({ status, size = 14, className = "" }) {
   if (status === 'active' || status === 'present') {

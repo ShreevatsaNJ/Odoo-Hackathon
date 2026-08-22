@@ -21,8 +21,9 @@ export default function Employees() {
 
   // Create employee modal (for Admin)
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createdCredentials, setCreatedCredentials] = useState(null);
   const [createForm, setCreateForm] = useState({
-    first_name: '', last_name: '', email: '', password: 'Password@123',
+    first_name: '', last_name: '', email: '', date_of_joining: '',
     department_id: '', designation: '', base_salary: 50000, phone: ''
   });
 
@@ -56,10 +57,11 @@ export default function Employees() {
   const handleCreateSubmit = async (e) => {
     e.preventDefault();
     try {
-      await employeesAPI.create(createForm);
+      const response = await employeesAPI.create(createForm);
       setShowCreateModal(false);
+      setCreatedCredentials(response.data.credentials);
       setCreateForm({
-        first_name: '', last_name: '', email: '', password: 'Password@123',
+        first_name: '', last_name: '', email: '', date_of_joining: '',
         department_id: '', designation: '', base_salary: 50000, phone: ''
       });
       loadData();
@@ -75,6 +77,11 @@ export default function Employees() {
           <h1><Users size={28} /> Employees Directory</h1>
           <p className="page-subtitle">View and inspect employee profiles, status indicators, and job assignments.</p>
         </div>
+        {isAdmin && (
+          <button className="btn btn-primary" onClick={() => setShowCreateModal(true)}>
+            <Plus size={18} /> Create Employee Account
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -168,6 +175,81 @@ export default function Employees() {
             </div>
           )}
         </>
+      )}
+
+      {showCreateModal && (
+        <div className="modal-overlay" onClick={() => setShowCreateModal(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Create Employee Account</h2>
+              <button className="btn btn-ghost btn-icon" onClick={() => setShowCreateModal(false)}><X size={20} /></button>
+            </div>
+            <p className="page-subtitle">HR/Admin creates the account. The Login ID and random password will be generated automatically.</p>
+            <form onSubmit={handleCreateSubmit} className="login-form">
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">First Name</label>
+                  <input className="form-input" name="first_name" value={createForm.first_name} onChange={e => setCreateForm({ ...createForm, first_name: e.target.value })} required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Last Name</label>
+                  <input className="form-input" name="last_name" value={createForm.last_name} onChange={e => setCreateForm({ ...createForm, last_name: e.target.value })} required />
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Work Email</label>
+                <input type="email" className="form-input" name="email" value={createForm.email} onChange={e => setCreateForm({ ...createForm, email: e.target.value })} required />
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Date of Joining</label>
+                  <input type="date" className="form-input" name="date_of_joining" value={createForm.date_of_joining} onChange={e => setCreateForm({ ...createForm, date_of_joining: e.target.value })} required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Phone</label>
+                  <input type="tel" className="form-input" name="phone" value={createForm.phone} onChange={e => setCreateForm({ ...createForm, phone: e.target.value })} />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Designation</label>
+                  <input className="form-input" name="designation" value={createForm.designation} onChange={e => setCreateForm({ ...createForm, designation: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Department</label>
+                  <select className="form-select" name="department_id" value={createForm.department_id} onChange={e => setCreateForm({ ...createForm, department_id: e.target.value })}>
+                    <option value="">Select department</option>
+                    {departments.map(department => <option key={department.id} value={department.id}>{department.name}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => setShowCreateModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Create Account</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {createdCredentials && (
+        <div className="modal-overlay" onClick={() => setCreatedCredentials(null)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Account Created</h2>
+              <button className="btn btn-ghost btn-icon" onClick={() => setCreatedCredentials(null)}><X size={20} /></button>
+            </div>
+            <p>Share these temporary credentials with the employee. The password cannot be shown again.</p>
+            <div className="card" style={{ marginTop: 16 }}>
+              <p><strong>Login ID:</strong> {createdCredentials.login_id}</p>
+              <p><strong>Email:</strong> {createdCredentials.email}</p>
+              <p><strong>Temporary password:</strong> {createdCredentials.temporary_password}</p>
+            </div>
+            <div className="modal-actions">
+              <button className="btn btn-primary" onClick={() => setCreatedCredentials(null)}>Done</button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* View-Only Employee Profile Modal (Excalidraw Requirement) */}

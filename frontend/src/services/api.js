@@ -35,7 +35,7 @@ api.interceptors.response.use(
 // --- Auth ---
 export const authAPI = {
   login: (data) => api.post('/auth/login', data),
-  register: (data) => api.post('/auth/register', data),
+  provision: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
   changePassword: (data) => api.put('/auth/change-password', data),
 };
@@ -43,6 +43,7 @@ export const authAPI = {
 // --- Employees ---
 export const employeesAPI = {
   getAll: (params) => api.get('/employees/', { params }),
+  create: (data) => authAPI.provision(data),
   getById: (id) => api.get(`/employees/${id}`),
   update: (id, data) => api.put(`/employees/${id}`, data),
   delete: (id) => api.delete(`/employees/${id}`),

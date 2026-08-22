@@ -34,14 +34,6 @@ export function AuthProvider({ children }) {
     return res.data;
   };
 
-  const register = async (data) => {
-    const res = await authAPI.register(data);
-    localStorage.setItem('dayflow_token', res.data.access_token);
-    setUser(res.data.user);
-    setEmployee(res.data.employee);
-    return res.data;
-  };
-
   const logout = () => {
     localStorage.removeItem('dayflow_token');
     localStorage.removeItem('dayflow_user');
@@ -55,7 +47,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{
-      user, employee, loading, login, register, logout,
+      user, employee, loading, login, logout,
       isAdmin, isManager, setUser, setEmployee,
     }}>
       {children}
