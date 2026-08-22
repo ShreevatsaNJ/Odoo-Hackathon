@@ -570,16 +570,20 @@
 }
 
 @media (min-width: 769px) {
+  .land-nav-inner { max-width: 1440px; padding-left: 48px; padding-right: 48px; }
   .land-nav-inner { padding-top: 10px; padding-bottom: 10px; }
+  .hero-inner { max-width: 1120px; }
   .hero { padding-top: 126px; padding-bottom: 60px; }
   .hero-title { font-size: 3rem; margin-bottom: 16px; }
   .hero-subtitle { font-size: 1rem; margin-bottom: 30px; }
   .hero-actions { margin-bottom: 44px; }
   .hero-stats { padding-top: 21px; padding-bottom: 21px; }
   .features-section { padding-top: 74px; padding-bottom: 74px; }
+  .features-inner { max-width: 1360px; }
   .features-header { margin-bottom: 42px; }
   .features-title { font-size: 2rem; }
   .feature-card { padding: 22px 20px; }
   .cta-section { padding-top: 44px; padding-bottom: 70px; }
+  .cta-inner { max-width: 1120px; }
   .cta-card { padding-top: 44px; padding-bottom: 44px; }
 }
